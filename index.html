@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kareem Kamal | AI Automation Freelancer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent: #00ff88;
+      --accent2: #00cfff;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --card: #13131d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.3s, height 0.3s, opacity 0.3s;
+      opacity: 0.5;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Noise overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+    }
+    nav .inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+    .logo span { color: var(--muted); }
+    nav ul {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    nav ul a {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    nav ul a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .hero-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1px;
+      background: var(--accent);
+    }
+    h1 {
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 800;
+      line-height: 1.0;
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+    h1 .line2 {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      max-width: 440px;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: var(--accent);
+      color: #000;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,255,136,0.3);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: transparent;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Hero visual */
+    .hero-visual {
+      position: relative;
+    }
+    .terminal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+    }
+    .terminal-bar {
+      background: var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .terminal-title {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .terminal-body {
+      padding: 24px;
+      line-height: 2;
+    }
+    .t-muted { color: var(--muted); }
+    .t-accent { color: var(--accent); }
+    .t-accent2 { color: var(--accent2); }
+    .t-white { color: var(--text); }
+    .cursor-blink {
+      display: inline-block;
+      width: 8px; height: 14px;
+      background: var(--accent);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .stats-row {
+      display: flex;
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .stat {
+      text-align: left;
+    }
+    .stat-num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    /* SECTION */
+    section { padding: 100px 0; position: relative; z-index: 1; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      max-width: 60px;
+    }
+    .section-title {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 60px;
+    }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .skill-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .skill-pill:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .skill-icon {
+      font-size: 20px;
+    }
+    .skill-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .project-card:hover {
+      border-color: rgba(0,255,136,0.3);
+      transform: translateY(-4px);
+    }
+    .project-card:hover::before {
+      transform: scaleX(1);
+    }
+    .project-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+    }
+    .project-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .project-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      flex: 1;
+    }
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .project-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: gap 0.2s;
+    }
+    .project-link:hover { gap: 14px; }
+
+    /* CONTACT */
+    .contact-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-box::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), transparent, transparent);
+      z-index: -1;
+      opacity: 0.15;
+    }
+    .contact-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .contact-sub {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 40px;
+    }
+    .email-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 16px 32px;
+      border: 1px solid var(--accent);
+      transition: background 0.2s, color 0.2s;
+    }
+    .email-link:hover {
+      background: var(--accent);
+      color: #000;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      position: relative;
+      z-index: 1;
+    }
+    footer .inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer p {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ANIMATIONS */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+      .hero-visual { display: none; }
+      .contact-box { padding: 40px 24px; }
+      footer .inner { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <div class="container inner">
+      <div class="logo">KK<span>.dev</span></div>
+      <ul>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-tag">Available for work</div>
+          <h1>
+            Kareem<br>
+            <span class="line2">Kamal</span>
+          </h1>
+          <p class="hero-desc">
+            AI Automation Freelancer building intelligent workflows that save time, reduce costs, and scale businesses — using n8n, LangChain, and Groq AI.
+          </p>
+          <div class="hero-cta">
+            <a href="#projects" class="btn-primary">View Projects →</a>
+            <a href="#contact" class="btn-secondary">Hire Me</a>
+          </div>
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-num">3</div>
+              <div class="stat-label">Live Projects</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">AI</div>
+              <div class="stat-label">Powered</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">∞</div>
+              <div class="stat-label">Automated</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="dot dot-r"></div>
+              <div class="dot dot-y"></div>
+              <div class="dot dot-g"></div>
+              <div class="terminal-title">automation.py</div>
+            </div>
+            <div class="terminal-body">
+              <div><span class="t-muted"># AI Automation System</span></div>
+              <div><span class="t-accent">import</span> <span class="t-white">n8n, groq, langchain</span></div>
+              <div>&nbsp;</div>
+              <div><span class="t-accent2">agent</span> <span class="t-white">= AIAgent(</span></div>
+              <div>&nbsp;&nbsp;<span class="t-accent2">model</span><span class="t-white">="llama-3.3-70b",</span></div>
+              <div>&nbsp;&nbsp;<span class="t-accent2">memory</span><span class="t-white">=True,</span></div>
+              <div>&nbsp;&nbsp;<span class="t-accent2">tools</span><span class="t-white">=[gmail, sheets, telegram]</span></div>
+              <div><span class="t-white">)</span></div>
+              <div>&nbsp;</div>
+              <div><span class="t-accent">result</span> <span class="t-white">= agent.run(</span><span class="t-accent2">"automate"</span><span class="t-white">)</span></div>
+              <div><span class="t-muted"># ✓ Workflow deployed successfully</span></div>
+              <div>&nbsp;</div>
+              <div><span class="t-accent">$</span> <span class="cursor-blink"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-label">Work</div>
+      <h2 class="section-title">Featured Projects</h2>
+      <div class="projects-grid">
+
+        <div class="project-card fade-up">
+          <div class="project-num">01 / Project</div>
+          <div class="project-title">Lead Generation System</div>
+          <div class="project-desc">
+            Automated lead capture pipeline — HTML form triggers an n8n webhook, Groq AI scores and qualifies the lead, then routes data to Gmail and Google Sheets instantly.
+          </div>
+          <div class="project-tags">
+            <span class="tag">n8n</span>
+            <span class="tag">Groq AI</span>
+            <span class="tag">Gmail</span>
+            <span class="tag">Google Sheets</span>
+          </div>
+          <a href="https://github.com/Kareem-Kamal1/lead-generation-system" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+        <div class="project-card fade-up">
+          <div class="project-num">02 / Project</div>
+          <div class="project-title">Customer Support Bot</div>
+          <div class="project-desc">
+            Telegram bot powered by LLaMA 3.3 70B that handles customer queries in real time. All conversations are logged to Google Sheets for analytics and review.
+          </div>
+          <div class="project-tags">
+            <span class="tag">Telegram</span>
+            <span class="tag">Groq AI</span>
+            <span class="tag">LLaMA 3.3</span>
+            <span class="tag">Google Sheets</span>
+          </div>
+          <a href="https://github.com/Kareem-Kamal1/customer-support-bot" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+        <div class="project-card fade-up">
+          <div class="project-num">03 / Project</div>
+          <div class="project-title">Social Media Automation</div>
+          <div class="project-desc">
+            AI-powered content generation and scheduling system. Webhook triggers Groq AI to write posts, logs them to Google Sheets, and automates the publishing workflow.
+          </div>
+          <div class="project-tags">
+            <span class="tag">n8n</span>
+            <span class="tag">Groq AI</span>
+            <span class="tag">Webhook</span>
+            <span class="tag">Google Sheets</span>
+          </div>
+          <a href="https://github.com/Kareem-Kamal1/social-media-automation" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="container">
+      <div class="section-label">Stack</div>
+      <h2 class="section-title">Tools & Technologies</h2>
+      <div class="skills-grid">
+        <div class="skill-pill fade-up"><span class="skill-icon">🐍</span><span class="skill-name">Python</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">⚡</span><span class="skill-name">n8n Automation</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">🤖</span><span class="skill-name">Groq AI</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">🦙</span><span class="skill-name">LLaMA 3.3 70B</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">🔗</span><span class="skill-name">LangChain</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">📬</span><span class="skill-name">Telegram Bots</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">📊</span><span class="skill-name">Google Sheets</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">📧</span><span class="skill-name">Gmail API</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">🌐</span><span class="skill-name">REST APIs</span></div>
+        <div class="skill-pill fade-up"><span class="skill-icon">🔧</span><span class="skill-name">Webhooks</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-box fade-up">
+        <div class="section-label" style="justify-content:center; margin-bottom: 24px;">Let's Work Together</div>
+        <div class="contact-title">Have a project in mind?</div>
+        <div class="contact-sub">I build AI automation workflows that save hours of manual work. Let's talk.</div>
+        <a href="mailto:kareemkamal123123@gmail.com" class="email-link">
+          ✉ kareemkamal123123@gmail.com
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container inner">
+      <p>© 2025 Kareem Kamal — AI Automation Freelancer</p>
+      <div class="footer-links">
+        <a href="https://github.com/Kareem-Kamal1" target="_blank">GitHub</a>
+        <a href="mailto:kareemkamal123123@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2)'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; });
+    });
+
+    // Fade up on scroll
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
